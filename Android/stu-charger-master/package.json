@@ -1,0 +1,13 @@
+{
+  "name": "stu-charger",
+  "version": "1.0.0",
+  "description": "汕头大学充电桩监控App",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

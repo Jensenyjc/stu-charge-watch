@@ -1,0 +1,7 @@
+{
+  "name": "queryStations",
+  "version": "1.0.0",
+  "description": "查询汕大充电桩实时状态",
+  "main": "index.js",
+  "dependencies": {}
+}

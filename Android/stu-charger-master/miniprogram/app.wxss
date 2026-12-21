@@ -1,0 +1,52 @@
+/**
+ * 全局样式 - 白色极简现代主题（Light Minimal）
+ * 纯白卡片 + 浅灰底 + 柔和投影 + 单一蓝色点缀
+ */
+page {
+  /* 背景 */
+  --bg-0: #f6f7f9;
+  --bg-1: #ffffff;
+  --bg-2: #eef1f5;
+
+  /* 卡片/容器 */
+  --glass: #ffffff;
+  --glass-strong: #f3f4f6;
+  --glass-border: #e9ecf2;
+
+  /* 主色：清爽蓝 */
+  --accent-1: #3b82f6;
+  --accent-2: #06b6d4;
+  --accent-grad: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+
+  /* 状态色（现代低饱和） */
+  --green: #10b981;
+  --green-glow: rgba(16, 185, 129, 0.22);
+  --green-dim: rgba(16, 185, 129, 0.09);
+  --yellow: #f59e0b;
+  --yellow-glow: rgba(245, 158, 11, 0.22);
+  --yellow-dim: rgba(245, 158, 11, 0.1);
+  --red: #ef4444;
+  --red-glow: rgba(239, 68, 68, 0.22);
+  --red-dim: rgba(239, 68, 68, 0.08);
+
+  /* 文字 */
+  --text-1: #111827;
+  --text-2: #64748b;
+  --text-3: #94a3b8;
+
+  --radius: 20rpx;
+  --radius-sm: 12rpx;
+
+  /* 柔和投影 */
+  --shadow-card: 0 4rpx 24rpx rgba(15, 23, 42, 0.05);
+  --shadow-float: 0 12rpx 40rpx rgba(15, 23, 42, 0.12);
+
+  background: var(--bg-0);
+  color: var(--text-1);
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+view, text, button {
+  box-sizing: border-box;
+}

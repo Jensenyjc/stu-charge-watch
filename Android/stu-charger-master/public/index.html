@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1a73e8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="汕大充电桩">
+  <meta name="description" content="汕头大学充电桩实时监控，查看空闲充电口">
+  <title>汕大充电桩监控</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%231a73e8' width='100' height='100' rx='20'/><text x='50' y='68' font-size='50' text-anchor='middle' fill='white'>⚡</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 顶部标题栏 -->
+  <header class="header">
+    <div class="header-content">
+      <div class="header-title">
+        <span class="header-icon">⚡</span>
+        <h1 data-i18n="title">汕大充电桩</h1>
+      </div>
+      <div class="header-actions">
+        <button class="lang-btn" id="langBtn" title="中/English">EN</button>
+        <button class="sort-btn" id="sortBtn" title="排序切换">
+          <span class="sort-icon">↕</span>
+          <span class="sort-label">空闲优先</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 操作栏 -->
+  <div class="action-bar" id="actionBar">
+    <div class="action-bar-content">
+      <button class="live-btn" id="liveBtn" title="实时查询">
+        <span class="live-icon" id="liveIcon">📡</span>
+        <span class="live-label" data-i18n="liveQuery">实时查询</span>
+      </button>
+      <button class="refresh-btn" id="refreshBtn" title="刷新页面">
+        <span class="refresh-icon" id="refreshIcon">🔄</span>
+      </button>
+    </div>
+    <div class="query-progress" id="queryProgress">
+      <div class="query-progress-track">
+        <div class="query-progress-fill" id="queryProgressFill"></div>
+      </div>
+      <span class="query-status" id="queryStatus"></span>
+    </div>
+  </div>
+
+  <!-- 统计栏 -->
+  <div class="stats-bar" id="statsBar">
+    <div class="stat-item stat-total">
+      <span class="stat-number" id="statTotal">-</span>
+      <span class="stat-label" data-i18n="statTotal">总充电口</span>
+    </div>
+    <div class="stat-item stat-free">
+      <span class="stat-number" id="statFree">-</span>
+      <span class="stat-label" data-i18n="statFree">空闲</span>
+    </div>
+    <div class="stat-item stat-busy">
+      <span class="stat-number" id="statBusy">-</span>
+      <span class="stat-label" data-i18n="statBusy">占用</span>
+    </div>
+    <div class="stat-item stat-stations">
+      <span class="stat-number" id="statStations">-</span>
+      <span class="stat-label" data-i18n="statStations">站点数</span>
+    </div>
+  </div>
+
+  <!-- 主内容区 -->
+  <main class="content" id="content">
+    <!-- 加载状态 -->
+    <div class="loading" id="loading">
+      <div class="loading-spinner"></div>
+      <p class="loading-text" data-i18n="loading">正在加载充电桩数据...</p>
+      <p class="loading-subtext" id="loadingSubtext"></p>
+    </div>
+
+    <!-- 错误状态 -->
+    <div class="error" id="error" style="display:none;">
+      <div class="error-icon">😞</div>
+      <p class="error-text" data-i18n="loadError">加载失败，请检查网络连接</p>
+      <button class="retry-btn" id="retryBtn" data-i18n="retry">重试</button>
+    </div>
+
+    <!-- 站点卡片容器 -->
+    <div class="station-grid" id="stationGrid" style="display:none;"></div>
+  </main>
+
+  <!-- 站点详情弹窗 -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">站点详情</h2>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <div class="modal-stats" id="modalStats"></div>
+        <div class="port-grid" id="portGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 访问统计弹窗 -->
+  <div class="modal-overlay" id="statsOverlay">
+    <div class="modal stats-modal" id="statsModal">
+      <div class="modal-header">
+        <h2>📊 访问统计</h2>
+        <button class="modal-close" id="statsClose">✕</button>
+      </div>
+      <div class="modal-body" id="statsBody">
+        <div class="stats-loading" id="statsLoading">加载中…</div>
+        <div class="stats-content" id="statsContent" style="display:none;">
+          <div class="stats-summary">
+            <div class="stats-card">
+              <span class="stats-card-num" id="statsToday">-</span>
+              <span class="stats-card-label">今日访问</span>
+            </div>
+            <div class="stats-card">
+              <span class="stats-card-num" id="statsTotal">-</span>
+              <span class="stats-card-label">总访问量</span>
+            </div>
+          </div>
+          <div class="stats-chart-title">近 7 天</div>
+          <div class="stats-chart" id="statsChart"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div class="toast" id="toast"></div>
+
+  <script src="embedded_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

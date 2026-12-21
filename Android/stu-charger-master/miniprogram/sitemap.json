@@ -1,0 +1,9 @@
+{
+  "desc": "汕大充电桩监控小程序，供汕头大学校内师生查询充电桩空闲状态",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "pages/index/index"
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+<!--pages/index/index.wxml-->
+<view class="page" style="padding-top: {{statusBarHeight + headerHeight + 8}}px;">
+
+  <!-- 顶部标题栏（自定义导航） -->
+  <view class="header" style="padding-top: {{statusBarHeight}}px;">
+    <view class="header-content" style="padding-right: {{headerRightPadding}}px;">
+      <view class="header-title" bindtap="onTitleTap">
+        <text class="header-icon">⚡</text>
+        <text class="header-h1">{{T.title}}</text>
+      </view>
+      <view class="header-actions">
+        <view class="lang-btn" bindtap="onToggleLang">{{lang === 'zh' ? 'EN' : '中文'}}</view>
+        <view class="sort-btn" bindtap="onToggleSort">
+          <text class="sort-icon">↕</text>
+          <text class="sort-label">{{sortLabel}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作栏 -->
+  <view class="action-bar">
+    <view class="action-bar-content">
+      <text class="easteregg-hint" bindtap="onOpenEasterEgg">电量告急？将军救急！</text>
+      <view class="live-btn {{querying ? 'querying' : ''}}" bindtap="onLiveQuery">
+        <text class="live-icon">{{querying ? '⏳' : '📡'}}</text>
+        <text class="live-label">{{querying ? T.liveQuerying : T.liveQuery}}</text>
+      </view>
+    </view>
+    <!-- 查询进度条 -->
+    <view class="query-progress {{progressShow ? 'show' : ''}}">
+      <view class="query-progress-track">
+        <view class="query-progress-fill {{progressDone ? 'done' : ''}} {{progressError ? 'error-prog' : ''}}" style="width: {{progressWidth}}%;"></view>
+      </view>
+      <text class="query-status {{progressDone ? 'success' : ''}} {{progressError ? 'error-status' : ''}}">{{progressStatus}}</text>
+    </view>
+  </view>
+
+  <!-- 离线快照提示 -->
+  <view class="offline-tip" wx:if="{{isOffline}}">
+    <text>{{T.offlineTip}} · {{snapshotTime}}</text>
+  </view>
+
+  <!-- 统计栏 -->
+  <view class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-number">{{stats.total}}</text>
+      <text class="stat-label">{{T.statTotal}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-number stat-free">{{stats.free}}</text>
+      <text class="stat-label">{{T.statFree}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-number stat-busy">{{stats.busy}}</text>
+      <text class="stat-label">{{T.statBusy}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-number">{{stats.stations}}</text>
+      <text class="stat-label">{{T.statStations}}</text>
+    </view>
+  </view>
+
+  <!-- 站点卡片网格 -->
+  <view class="station-grid">
+    <view
+      wx:for="{{stations}}"
+      wx:key="code"
+      class="station-card status-{{item.level}} {{item.isFav ? 'fav-card' : ''}}"
+      data-code="{{item.code}}"
+      bindtap="onOpenModal"
+    >
+      <view class="card-header">
+        <text class="card-id">{{item.displayName}}</text>
+        <view class="card-actions">
+          <view
+            class="fav-btn {{item.isFav ? 'faved' : ''}}"
+            data-code="{{item.code}}"
+            catchtap="onToggleFav"
+          >{{item.isFav ? '★' : '☆'}}</view>
+          <view class="card-badge badge-{{item.level}}">{{item.badgeText}}</view>
+        </view>
+      </view>
+      <view class="card-area">{{item.subName}} · {{item.area}}</view>
+      <view class="card-availability">
+        <text class="card-free-count">{{item.free}}</text>
+        <text class="card-total-count">/ {{item.total}}{{T.portAvailable}}</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill status-bg-{{item.level}}" style="width: {{item.pct}}%;"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部开源信息 -->
+  <view class="footer">
+    <text class="footer-line">本项目为开源项目 · 完全免费</text>
+    <text class="footer-link" bindtap="onOpenRepo">仓库地址：{{repoUrl}}</text>
+  </view>
+
+  <!-- 站点详情弹窗 -->
+  <view class="modal-overlay {{modalShow ? 'active' : ''}}" bindtap="onCloseModal">
+    <view class="modal" catchtap="noop">
+      <view class="modal-header">
+        <text class="modal-title">{{modalTitle}}</text>
+        <view class="modal-close" bindtap="onCloseModal">✕</view>
+      </view>
+      <view class="modal-body">
+        <view class="modal-stats">
+          <view class="modal-stat" wx:for="{{modalStats}}" wx:key="label">
+            <text class="modal-stat-number">{{item.value}}</text>
+            <text class="modal-stat-label">{{item.label}}</text>
+          </view>
+        </view>
+        <view class="port-grid">
+          <view class="port-item" wx:for="{{modalPorts}}" wx:key="num">
+            <view class="port-dot {{item.dotClass}}">{{item.stateText}}</view>
+            <text class="port-number">{{item.num}}{{T.portNumSuffix}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 首次声明弹窗 -->
+  <view class="modal-overlay {{welcomeShow ? 'active' : ''}}" bindtap="noop">
+    <view class="modal welcome-modal" catchtap="noop">
+      <view class="welcome-body">
+        <view class="welcome-icon">⚡</view>
+        <text class="welcome-title">{{T.welcomeTitle}}</text>
+        <view class="welcome-desc">
+          <text class="welcome-line">· {{T.welcomeFree}}</text>
+          <text class="welcome-line">· {{T.welcomePrivacy}}</text>
+          <text class="welcome-line">· {{T.welcomeOpen}}</text>
+        </view>
+        <view class="welcome-btn" bindtap="onStartGuide">{{T.welcomeStart}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 新手引导遮罩（游戏式） -->
+  <view class="guide-mask" wx:if="{{guideShow}}" catchtap="noop">
+    <view class="guide-spot" style="left:{{spot.left}}px;top:{{spot.top}}px;width:{{spot.width}}px;height:{{spot.height}}px;"></view>
+    <view class="guide-bubble" style="{{bubbleStyle}}">
+      <text class="guide-bubble-title">{{guide.title}}</text>
+      <text class="guide-bubble-desc">{{guide.desc}}</text>
+      <view class="guide-actions">
+        <view class="guide-skip" catchtap="onSkipGuide">{{T.guideSkip}}</view>
+        <view class="guide-next" catchtap="onNextGuide">{{guide.isLast ? T.guideDone : T.guideNext}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 访问统计弹窗（彩蛋） -->
+  <view class="modal-overlay {{statsShow ? 'active' : ''}}" bindtap="onCloseStats">
+    <view class="modal stats-modal" catchtap="noop">
+      <view class="modal-header">
+        <text class="modal-title">📊 访问统计</text>
+        <view class="modal-close" bindtap="onCloseStats">✕</view>
+      </view>
+      <view class="modal-body">
+        <view wx:if="{{statsLoading}}" class="stats-loading">加载中…</view>
+        <view wx:elif="{{statsError}}" class="stats-loading">{{statsError}}</view>
+        <view wx:elif="{{statsData}}" class="stats-content">
+          <view class="stats-summary">
+            <view class="stats-card">
+              <text class="stats-card-num">{{statsData.today}}</text>
+              <text class="stats-card-label">{{T.statsToday}}</text>
+            </view>
+            <view class="stats-card">
+              <text class="stats-card-num">{{statsData.total}}</text>
+              <text class="stats-card-label">{{T.statsTotal}}</text>
+            </view>
+          </view>
+          <view class="stats-chart-title">{{T.stats7d}}</view>
+          <view class="stats-chart">
+            <view class="stats-bar-wrap" wx:for="{{statsData.bars}}" wx:key="date">
+              <text class="stats-bar-count">{{item.count}}</text>
+              <view class="stats-chart-bar {{item.count === 0 ? 'zero' : ''}}" style="height: {{item.heightPct}}%;"></view>
+              <text class="stats-bar-date">{{item.date}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+  <!-- 彩蛋弹窗：爻光充能手势 -->
+  <view class="modal-overlay {{easterEggShow ? 'active' : ''}}" bindtap="onCloseEasterEgg">
+    <view class="modal easteregg-modal" catchtap="noop">
+      <view class="modal-header">
+        <text class="modal-title">⚡ 将军救急</text>
+        <view class="modal-close" bindtap="onCloseEasterEgg">✕</view>
+      </view>
+      <view class="easteregg-body">
+        <image class="easteregg-img" src="/images/easteregg.gif" mode="widthFix" />
+        <text class="easteregg-caption">爻光充能，满血复活</text>
+      </view>
+    </view>
+  </view>
+
+</view>
