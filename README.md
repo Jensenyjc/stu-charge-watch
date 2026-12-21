@@ -4,7 +4,7 @@
 
 工具仅用于查询，无法预约、支付或启动充电。空位会随时变化，请留意页面上的更新时间，以现场情况为准。
 
-![Web 版校园地图与充电点状态](Android/stu-charge-watch-main/docs/images/web.png)
+![汕大充电 macOS 客户端的校园地图与充电点分布](docs/images/macos.png)
 
 ## 在浏览器中试用
 
@@ -24,7 +24,7 @@ Web 和 Android 版用颜色标记空闲比例。绿色表示超过 25%，黄色
 | 平台 | 目录与说明 | 使用方式 |
 | --- | --- | --- |
 | Web | [使用说明](Android/stu-charge-watch-main/web/使用说明.md) | 本机运行 Python 服务，支持搜索、收藏和备注 |
-| Android | [构建说明](Android/stu-charge-watch-main/android/README.md) · [界面截图](Android/stu-charge-watch-main/docs/images/android.png) | Android 8.0 及以上，手机可独立联网，支持后台空位提醒 |
+| Android | [构建说明](Android/stu-charge-watch-main/android/README.md) | Android 8.0 及以上，手机可独立联网，支持后台空位提醒 |
 | macOS | [Swift 源码](mac/Sources/main.swift) | SwiftUI 与 WebKit 展示地图和详情，调用本机 Python 查询状态 |
 | iOS | [移植说明](ios/README.md) | 当前仅有说明和构建脚本，缺少 Swift 源码和 Xcode 工程，暂时无法构建 |
 | 微信小程序及其他部署方案 | [参考项目](Android/stu-charger-master/overview.md) | 独立的参考实现，运行上面的 Web 版无需部署它 |
